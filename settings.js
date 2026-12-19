@@ -96,6 +96,11 @@ const SETTINGS = {
       { name: "ユキハミ",           score: 10, scope: true },   // 5 × 2
       { name: "モスノウ",           score: 24, scope: true },   // 12 × 2
     ]},
+    { name: "加点 (かっぴぃ)", pokemon: [
+      { name: "メリープ", score: 20 },
+      { name: "モココ",   score: 2 },
+      { name: "デンリュウ", score: 7 },
+    ]},
     { name: "減点（2026年実装）", pokemon: [
       { name: "アブリー",           score: -5 },
       { name: "アブリボン",         score: -12 },
@@ -109,9 +114,10 @@ const SETTINGS = {
       { name: "ポッチャマ",         score: -5 },
       { name: "ポッタイシ",         score: -12 },
       { name: "エンペルト",         score: -20 },
+      { name: "カヌチャン",         score: -5 },
+      { name: "ナカヌチャン",       score: -12 },
+      { name: "デカヌチャン",       score: -20 },
       { name: "キャプテンピカチュウ", score: -7 },
-      { name: "ムウマ",             score: -16 },
-      { name: "ムウマージ",         score: -20 },
       { name: "ミュウツー",         score: -30 },
     ]},
     { name: "減点・2倍／4倍（ホリデー・ヒスイガーディ）", pokemon: [
@@ -134,12 +140,13 @@ const SETTINGS = {
     { members: ["アローラロコン", "アローラキュウコン"],     point: 10 },
     { members: ["アルクジラ", "ハルクジラ"],                 point: 10 },
     { members: ["ユキハミ", "モスノウ"],                     point: 20 },   // 10 × 2
+    { members: ["メリープ", "モココ", "デンリュウ"], point: 20 },
     // 減点
     { members: ["アブリー", "アブリボン"],                   point: -10 },
     { members: ["チゴラス", "ガチゴラス"],                   point: -10 },
     { members: ["ヒコザル", "モウカザル", "ゴウカザル"],     point: -20 },
     { members: ["ポッチャマ", "ポッタイシ", "エンペルト"],   point: -20 },
-    { members: ["ムウマ", "ムウマージ"],                     point: -10 },
+    { members: ["カヌチャン", "ナカヌチャン", "デカヌチャン"], point: -20 },
     { members: ["ヒスイガーディ", "ヒスイウインディ"],       point: -40 },  // 10 × 4
   ],
 
