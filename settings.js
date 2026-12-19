@@ -118,6 +118,8 @@ const SETTINGS = {
       { name: "ナカヌチャン",       score: -12 },
       { name: "デカヌチャン",       score: -20 },
       { name: "キャプテンピカチュウ", score: -7 },
+      { name: "ムウマ",             score: -16 },
+      { name: "ムウマージ",         score: -20 },
       { name: "ミュウツー",         score: -30 },
     ]},
     { name: "減点・2倍／4倍（ホリデー・ヒスイガーディ）", pokemon: [
@@ -146,6 +148,7 @@ const SETTINGS = {
     { members: ["チゴラス", "ガチゴラス"],                   point: -10 },
     { members: ["ヒコザル", "モウカザル", "ゴウカザル"],     point: -20 },
     { members: ["ポッチャマ", "ポッタイシ", "エンペルト"],   point: -20 },
+    { members: ["ムウマ", "ムウマージ"],                     point: -10 },
     { members: ["カヌチャン", "ナカヌチャン", "デカヌチャン"], point: -20 },
     { members: ["ヒスイガーディ", "ヒスイウインディ"],       point: -40 },  // 10 × 4
   ],
