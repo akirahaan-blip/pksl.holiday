@@ -171,11 +171,13 @@ const SETTINGS = {
      images   … 出す絵。2枚書くと交互に切り替わる（点滅）
      seconds  … 1枚を見せる秒数
      rounds   … 何周したら閉じるか
+     drop     … true にすると、絵が画面の上から降ってくる（なくてもOK）
      使わないときは popups: [] にする
      --------------------------------------------------------------- */
   popups: [
     { name: "ミュウ",   images: ["myu1.jpg", "myu2.jpg"], seconds: 0.35, rounds: 5 },  // 交互にパチパチ（約3.5秒）
     { name: "ホリタマ", images: ["horitama.jpg"],         seconds: 2.5,  rounds: 1 },  // 大きくドーン（2.5秒）
+    { name: "ヒスイウインディ", images: ["hisui-windie.webp"], seconds: 3, rounds: 1, drop: true },  // 隕石が上から降ってくる（3秒）
   ],
 
   /* ---------------------------------------------------------------

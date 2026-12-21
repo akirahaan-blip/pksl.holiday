@@ -342,6 +342,12 @@ details.guide[open]>summary::before{content:"▼"}
 .karakara-show.full{padding:0;background:rgba(0,0,0,.85)}
 .karakara-show.full img{width:100%;height:100%;max-width:none;max-height:none;border-radius:0;box-shadow:none}
 @keyframes kkIn{from{opacity:0;transform:scale(1.15)}to{opacity:1;transform:none}}
+/* 上から降ってくる絵(ヒスイウインディなど):背景はうっすら、絵が上から落ちてきて、ぽよんと止まる */
+.karakara-show.drop{background:rgba(0,0,0,.45);overflow:hidden;animation:dropBg .3s ease-out both}
+.karakara-show.drop.out{animation:fadeout .3s ease forwards}
+.karakara-show.drop img{animation:dropIn .9s cubic-bezier(.3,.7,.4,1.15) both}
+@keyframes dropBg{from{opacity:0}to{opacity:1}}
+@keyframes dropIn{from{transform:translateY(-110vh)}to{transform:none}}
 
 /* いつも画面の真ん中あたりを、ふよふよただよう絵。押すとスッと消える(次に開いたときにまた出る) */
 .float-gastly{position:fixed;left:50%;top:55%;width:84px;margin:-40px 0 0 -42px;z-index:5;
@@ -418,7 +424,7 @@ details.guide[open]>summary::before{content:"▼"}
 /* settings.js がまちがっているときのお知らせ */
 .settings-error{margin:20px 0;padding:14px;border:2px solid var(--minus);border-radius:10px;background:#fdecea;color:var(--minus);line-height:1.8}
 @media (prefers-reduced-motion:reduce){
-  .congrats,.congrats .sp,.talk .next,.karakara-show,
+  .congrats,.congrats .sp,.talk .next,.karakara-show,.karakara-show img,
   .float-gastly,.float-gastly img,.combo-show,.combo-show img,.combo-text,
   .otsukare,.otsukare::before,.otsukare .ttl,.otsukare img{animation:none}
   .combo-text{transform:rotate(-6deg)}
@@ -1664,7 +1670,7 @@ function celebrate(){
    frames を順番に切り替えて、rounds 周したら閉じる。最後は最後の1枚で終わる。タップでもすぐ閉じる */
 let karakaraTimer = null;
 let karakaraFrameTimer = null;
-function picShow(frames, step, rounds, full){
+function picShow(frames, step, rounds, full, drop){
   if(!frames.length) return;   // 絵がないときは、何も出さない
   const box = document.getElementById("karakaraShow");
   const img = document.getElementById("karakaraImg");
@@ -1672,6 +1678,7 @@ function picShow(frames, step, rounds, full){
   clearInterval(karakaraFrameTimer);
   box.classList.remove("out");
   box.classList.toggle("full", !!full);
+  box.classList.toggle("drop", !!drop);   // true＝上から降ってくる
   box.hidden = true;
   void box.offsetWidth;   // アニメーションをやり直させるためのおまじない
   box.hidden = false;
@@ -1710,11 +1717,11 @@ const POPUPS = {};
   const frames = (p.images || []).filter(x => x);
   if(!p.name || !frames.length) return;
   frames.forEach(src => { new Image().src = src; });   // 先に読み込んでおく
-  POPUPS[p.name] = { frames, step:Math.round((p.seconds || 0.8) * 1000), rounds:p.rounds || 1, full:!!p.full };
+  POPUPS[p.name] = { frames, step:Math.round((p.seconds || 0.8) * 1000), rounds:p.rounds || 1, full:!!p.full, drop:!!p.drop };
 });
 function popupShow(name){
   const p = POPUPS[name];
-  if(p) picShow(p.frames, p.step, p.rounds, p.full);
+  if(p) picShow(p.frames, p.step, p.rounds, p.full, p.drop);
 }
 function popupMs(name){
   const p = POPUPS[name];

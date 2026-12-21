@@ -79,6 +79,7 @@ a{color:var(--pink)}
   <tr><td>7</td><td>X の投稿のURL</td><td>参加者が自分で貼ります</td></tr>
 </table>
 <p>質問を足すときは、右側に出ている「<b>⊕</b>（質問を追加）」を押します。</p>
+<p><b>（おまけ）表示名の質問</b>：ランキングに、X のプロフィールに出る名前も出したいときは、<b>上の7つを作ったあとに</b>、8つ目として「<b>表示名（Xのプロフィールに出る名前・任意）</b>」を作ります（記述式・<b>必須はオフ</b>）。回答のスプレッドシートの <b>J 列</b>に入るので、必ず7つのあとに作ってください。空のままでも大丈夫で、その場合は @ID だけが出ます。⑥の式は、この J 列を使っています。</p>
 
 <h2>③ 設定を確かめる</h2>
 <ol>
@@ -116,7 +117,7 @@ a{color:var(--pink)}
   <li>新しいシートの見出しを右クリック →「名前を変更」→「<b>ランキング</b>」</li>
   <li>いちばん左上のマス（A1）を押して、下の式を貼り付けて Enter</li>
 </ol>
-<div class="code"><pre id="f1">=QUERY('フォームの回答 1'!B:E,"select B, max(E) where B is not null group by B order by max(E) desc label B 'XのID', max(E) '最高点'",1)</pre><button type="button" data-copy="f1">式をコピー</button></div>
+<div class="code"><pre id="f1">=IFERROR(LET(q,QUERY('フォームの回答 1'!B:E,"select B, max(E) where B is not null group by B order by max(E) desc label B 'XのID', max(E) '最高点'",1),p,IFERROR(FILTER({'フォームの回答 1'!$B$2:$B,'フォームの回答 1'!$J$2:$J},'フォームの回答 1'!$J$2:$J&lt;&gt;""),{"",""}),HSTACK(MAP(INDEX(q,0,1),LAMBDA(i,LET(n,XLOOKUP(i,INDEX(p,0,1),INDEX(p,0,2),"",0,-1),IF(n="",i,n&amp;" ("&amp;i&amp;")")))),INDEX(q,0,2))),"まだ提出がありません")</pre><button type="button" data-copy="f1">式をコピー</button></div>
 <p>→ 1人ずつの<b>いちばん高い点数</b>が、高い順に並びます。新しい提出があると、自動で並び直ります。</p>
 
 <p><b>（2）すべての提出を点数の高い順に並べる（スクショの確認用）</b></p>
@@ -124,7 +125,7 @@ a{color:var(--pink)}
   <li>もう一度「<b>＋</b>」でシートを足して、名前を「<b>高い順</b>」にする</li>
   <li>A1 に下の式を貼り付けて Enter</li>
 </ol>
-<div class="code"><pre id="f2">=IFERROR(SORT(FILTER('フォームの回答 1'!B2:H,'フォームの回答 1'!B2:B<>""),4,FALSE),"まだ提出がありません")</pre><button type="button" data-copy="f2">式をコピー</button></div>
+<div class="code"><pre id="f2">=IFERROR(LET(s,SORT(FILTER('フォームの回答 1'!B2:H,'フォームの回答 1'!B2:B&lt;&gt;""),4,FALSE),p,IFERROR(FILTER({'フォームの回答 1'!$B$2:$B,'フォームの回答 1'!$J$2:$J},'フォームの回答 1'!$J$2:$J&lt;&gt;""),{"",""}),HSTACK(MAP(INDEX(s,0,1),LAMBDA(i,LET(n,XLOOKUP(i,INDEX(p,0,1),INDEX(p,0,2),"",0,-1),IF(n="",i,n&amp;" ("&amp;i&amp;")")))),CHOOSECOLS(s,2,3,4,5,6,7))),"まだ提出がありません")</pre><button type="button" data-copy="f2">式をコピー</button></div>
 <p>→ 提出が点数の高い順に並び、いちばん右の列に <b>X の投稿のURL</b> が出ます。押すと投稿が開くので、上位の人のスクショを確かめられます。まだ提出が1件もないうちは「まだ提出がありません」と出ます。</p>
 
 <p><b>（3）毎日の途中経過のグラフ（X に載せる用）</b></p>
@@ -134,52 +135,60 @@ a{color:var(--pink)}
   <li><b>A1</b> に「表示する日」、<b>B1</b> に「<b>DAY1</b>」と入れる（半角の大文字で、空白なし）</li>
   <li><b>A3</b> を押して、下の式を貼り付けて Enter</li>
 </ol>
-<div class="code"><pre id="f3">=IFERROR(QUERY('フォームの回答 1'!B:E,"select B, max(E) where B is not null and C &lt;= '"&B1&"' group by B order by max(E) desc limit 10 label B 'XのID', max(E) '"&B1&"までの最高点'",1),"まだ提出がありません")</pre><button type="button" data-copy="f3">式をコピー</button></div>
+<div class="code"><pre id="f3">=IFERROR(LET(q,QUERY('フォームの回答 1'!B:E,"select B, max(E) where B is not null and C &lt;= '"&amp;B1&amp;"' group by B order by max(E) desc limit 10 label B 'XのID', max(E) '"&amp;B1&amp;"までの最高点'",1),p,IFERROR(FILTER({'フォームの回答 1'!$B$2:$B,'フォームの回答 1'!$J$2:$J},'フォームの回答 1'!$J$2:$J&lt;&gt;""),{"",""}),HSTACK(MAP(INDEX(q,0,1),LAMBDA(i,LET(n,XLOOKUP(i,INDEX(p,0,1),INDEX(p,0,2),"",0,-1),IF(n="",i,n&amp;" ("&amp;i&amp;")")))),INDEX(q,0,2))),"まだ提出がありません")</pre><button type="button" data-copy="f3">式をコピー</button></div>
 <p>→ A3 から下に、上位10人が高い順に並びます。</p>
 <p>B1 を選ぶと、日をプルダウンで選べるようになります（スマホでも押すだけで切り替えられて便利です）。</p>
 <ol>
   <li>B1 を押す →「<b>データ</b>」→「<b>データの入力規則</b>」→「<b>ルールを追加</b>」</li>
   <li>条件を「<b>プルダウン</b>」にして、<b>DAY1、DAY2 … DAY7</b> を1つずつ入れる → 「完了」</li>
 </ol>
-<p><b>順位ごとに色を変える準備（1位=金、2位=銀、3位=銅、最下位=赤）</b><br>
-グラフは「1つの系列には1つの色」しか付けられないので、<b>順位ごとに列を分けて</b>、列ごとに色を付けます。まず、D〜H 列に下の式を入れます（どれも貼り付けて Enter）。</p>
+<p><b>順位と点数で色を変える準備（1位=金、2位=銀、3位=銅、0点=緑、マイナス=青、最下位=赤）</b><br>
+グラフは「1つの系列には1つの色」しか付けられないので、<b>順位ごとに列を分けて</b>、列ごとに色を付けます。まず、D〜J 列に下の式を入れます（どれも貼り付けて Enter）。</p>
 <ol>
-  <li><b>D3</b> に、下の見出しの式を貼る（D3〜H3 に「1位・2位・3位・4位以下・最下位」が並びます）</li>
+  <li><b>D3</b> に、下の見出しの式を貼る（D3〜J3 に「1位・2位・3位・4位以下・最下位・0点・マイナス」が並びます）</li>
 </ol>
-<div class="code"><pre id="f4">={"1位","2位","3位","4位以下","最下位"}</pre><button type="button" data-copy="f4">式をコピー</button></div>
+<div class="code"><pre id="f4">={"1位","2位","3位","4位以下","最下位","0点","マイナス"}</pre><button type="button" data-copy="f4">式をコピー</button></div>
 <ol start="2">
   <li><b>D4</b> に、1位用の式を貼る</li>
 </ol>
-<div class="code"><pre id="f5">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF(ROW(B4:B13)-3=1,B4:B13,""),""))</pre><button type="button" data-copy="f5">式をコピー</button></div>
+<div class="code"><pre id="f5">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF((ROW(B4:B13)-3=1)*(B4:B13&gt;0),B4:B13,""),""))</pre><button type="button" data-copy="f5">式をコピー</button></div>
 <ol start="3">
   <li><b>E4</b> に、2位用の式を貼る</li>
 </ol>
-<div class="code"><pre id="f6">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF(ROW(B4:B13)-3=2,B4:B13,""),""))</pre><button type="button" data-copy="f6">式をコピー</button></div>
+<div class="code"><pre id="f6">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF((ROW(B4:B13)-3=2)*(B4:B13&gt;0),B4:B13,""),""))</pre><button type="button" data-copy="f6">式をコピー</button></div>
 <ol start="4">
   <li><b>F4</b> に、3位用の式を貼る</li>
 </ol>
-<div class="code"><pre id="f7">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF(ROW(B4:B13)-3=3,B4:B13,""),""))</pre><button type="button" data-copy="f7">式をコピー</button></div>
+<div class="code"><pre id="f7">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF((ROW(B4:B13)-3=3)*(B4:B13&gt;0),B4:B13,""),""))</pre><button type="button" data-copy="f7">式をコピー</button></div>
 <ol start="5">
   <li><b>G4</b> に、4位以下用の式を貼る</li>
 </ol>
-<div class="code"><pre id="f8">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF((ROW(B4:B13)-3&gt;3)*(ROW(B4:B13)-3&lt;COUNT(B4:B13)),B4:B13,""),""))</pre><button type="button" data-copy="f8">式をコピー</button></div>
+<div class="code"><pre id="f8">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF((ROW(B4:B13)-3&gt;3)*(ROW(B4:B13)-3&lt;COUNT(B4:B13))*(B4:B13&gt;0),B4:B13,""),""))</pre><button type="button" data-copy="f8">式をコピー</button></div>
 <ol start="6">
   <li><b>H4</b> に、最下位用の式を貼る</li>
 </ol>
 <div class="code"><pre id="f9">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF((ROW(B4:B13)-3&gt;3)*(ROW(B4:B13)-3=COUNT(B4:B13)),B4:B13,""),""))</pre><button type="button" data-copy="f9">式をコピー</button></div>
-<p>→ 提出がある日は、D〜H 列に点数が順位ごとに入ります（4人以上いるとき、いちばん下の人が「最下位」の列に入ります）。D〜H 列は計算用なので、触らないでください。提出がまだ無いうちは空のままです。</p>
+<ol start="7">
+  <li><b>I4</b> に、0点用の式を貼る</li>
+</ol>
+<div class="code"><pre id="f10">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF((B4:B13=0)*(1-(ROW(B4:B13)-3&gt;3)*(ROW(B4:B13)-3=COUNT(B4:B13))),B4:B13,""),""))</pre><button type="button" data-copy="f10">式をコピー</button></div>
+<ol start="8">
+  <li><b>J4</b> に、マイナス用の式を貼る</li>
+</ol>
+<div class="code"><pre id="f11">=ARRAYFORMULA(IF(ISNUMBER(B4:B13),IF((B4:B13&lt;0)*(1-(ROW(B4:B13)-3&gt;3)*(ROW(B4:B13)-3=COUNT(B4:B13))),B4:B13,""),""))</pre><button type="button" data-copy="f11">式をコピー</button></div>
+<p>→ 提出がある日は、D〜J 列に点数が入ります。優先順は「最下位(4人以上のとき) ＞ マイナス ＞ 0点 ＞ 1〜3位 ＞ 4位以下」です。D〜J 列は計算用なので、触らないでください。提出がまだ無いうちは空のままです。</p>
 
 <p>次に、グラフを作ります（最初の1回だけ）。</p>
 <ol>
   <li>A3 から B13 までをなぞって選ぶ</li>
   <li>上のメニューの「<b>挿入</b>」→「<b>グラフ</b>」を押す → 右にグラフの設定が出ます</li>
   <li>「<b>設定</b>」タブで「グラフの種類」を「<b>横棒グラフ</b>」にする</li>
-  <li>「<b>データ範囲</b>」の文字を消して、<b>A3:A13,D3:H13</b> と入れ（途中の「,」を忘れずに）、Enter を押す</li>
+  <li>「<b>データ範囲</b>」の文字を消して、<b>A3:A13,D3:J13</b> と入れ（途中の「,」を忘れずに）、Enter を押す</li>
   <li>「<b>集計</b>」のチェックを<b>外す</b></li>
-  <li>「<b>系列</b>」の「<b>系列を追加</b>」を押して「<b>1位</b>」を選ぶ → もう一度「系列を追加」を押して「<b>2位</b>」…と、<b>1位・2位・3位・4位以下・最下位</b>の5つを順番に足す</li>
+  <li>「<b>系列</b>」の「<b>系列を追加</b>」を押して「<b>1位</b>」を選ぶ → もう一度「系列を追加」を押して「<b>2位</b>」…と、<b>1位・2位・3位・4位以下・最下位・0点・マイナス</b>の7つを順番に足す</li>
   <li>「<b>積み上げ</b>」を「<b>標準</b>」にする（これで1人1本の棒になります）</li>
 </ol>
-<div class="caution">右の設定パネルの下のほうに「系列を追加」が出ないときは、パネルを下にスクロールしてください。</div>
+<div class="caution">右の設定パネルの下のほうに「系列を追加」が出ないときは、パネルを下にスクロールしてください。<br>「0点」「マイナス」は、中身がまだ空だと候補に出ません。そのときは A3 に見本の数字（0点やマイナスを含む）を一時的に入れて系列を足し、あとで本物の式に戻してください。</div>
 <p><b>色とかわいくする設定（最初の1回だけ）</b>　どれも右の「<b>カスタマイズ</b>」タブの中です。色は、色を選ぶ画面の「<b>カスタム</b>」（＋のマーク）を押して、「#」から始まる文字を入れると同じ色になります。入れにくい場合は、近い色をパレットから選んでも大丈夫です。</p>
 <ol>
   <li>「<b>グラフと軸のタイトル</b>」→ タイトルを「<b>ポケスリ雪合戦 途中経過 TOP10</b>」などにする → 文字の色は濃いピンク <b>#c43d74</b>（日によって自動では変わりません）</li>
@@ -190,6 +199,8 @@ a{color:var(--pink)}
       <li><b>3位</b>：銅 <b>#ff9900</b></li>
       <li><b>4位以下</b>：ピンク <b>#d5a6bd</b>（お好みで <b>#ed93b1</b> でも）</li>
       <li><b>最下位</b>：赤 <b>#ff0000</b></li>
+      <li><b>0点</b>：緑（パレットの「緑」）</li>
+      <li><b>マイナス</b>：青（パレットの「青」）</li>
     </ul>
   </li>
   <li>系列セレクタを「<b>すべての系列に適用</b>」にして「<b>データラベル</b>」にチェック → 全部の棒の横に点数が出ます</li>
