@@ -77,6 +77,7 @@ const SETTINGS = {
   scopeMark: "❄",                // スコープの候補に付ける印
   useScope:  true,               // スコープを使わないイベントなら false にする
   scopeName: "とけないこおり",   // 画面と投稿文に出るスコープの名前
+  scopeImageText: "とけない氷使用",   // X用のまとめ画像の帯に出る文字（空なら「スコープの名前＋使用」）
 
   groups: [
     { name: "加点（こおりタイプ・❄＝とけないこおりの候補）", pokemon: [

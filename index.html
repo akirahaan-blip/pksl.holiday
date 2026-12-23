@@ -2408,7 +2408,7 @@ async function makeImage(view){
 
   const day = "DAY" + view.day + "-" + ["①","②","③","④"][view.index];
   const tag = S.hashtag;
-  const scopeLabel = "スコープ使用";
+  const scopeLabel = S.scopeImageText || (S.scopeName + "使用");   // 画像の帯に出す文字（settings.js の scopeImageText）
   const scoreText = view.total + "点";
 
   // 帯で使う文字のフォントを読み込んでから描く(読み込み前に描くと別の字体になる)
