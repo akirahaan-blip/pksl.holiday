@@ -200,11 +200,23 @@ const SETTINGS = {
   float: {
     image: "",                   // 雪合戦では使わない（出すなら "float.png"）
   },
-  // 最終日に初めて入力したときの「おつかれさまでした！」
+  // 最終日（7日目）に初めてポケモンを入れたときに出る絵
+  // images に書いた順に出る。絵を足すときは "ファイル名", を後ろに書く（.vercelignore にも足すこと）
   finale: {
-    image: "",                   // いまは何も出さない。出すなら "otsukare.png"
-    small: "",                   //   〃 例： "🎄 イベント 🎁"
-    big:   "",                   //   〃 例： "おつかれさまでした！"
+    images: [
+      "yukihami.png",            // 1枚目
+      "pokemon-left.png",        // ここから、みんなが描いてくれた絵（art1）
+      "pokemon-left-shiny.png",  // art2
+      "pokemon-right.png",       // art3
+      "hisui-windie.webp",       // art4
+      "horitama.jpg",            // art5
+      "deri.jpg",                // art6
+      "myu1.jpg",                // art7
+      "myu2.jpg",                // art8
+    ],
+    seconds: 4,                  // 1枚を見せる秒数（タップでも次へ進む）
+    small: "",                   // 絵の上の小さい文字（空なら出さない）
+    big:   "",                   // 絵の上の大きい文字（空なら出さない）
   },
 
   /* ---------------------------------------------------------------

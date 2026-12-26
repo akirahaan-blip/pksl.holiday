@@ -418,7 +418,9 @@ details.guide[open]>summary::before{content:"▼"}
 .otsukare .ttl .c:nth-child(odd){transform:rotate(-7deg) translateY(.06em)}
 .otsukare .ttl .c:nth-child(even){transform:rotate(6deg) translateY(-.09em)}
 .otsukare .ttl .c:nth-child(3n){transform:rotate(-2deg) translateY(.12em)}
-.otsukare img{position:relative;display:block;width:100%;
+.otsukare .close{position:absolute;top:10px;right:10px;z-index:1;width:40px;height:40px;border:0;border-radius:50%;
+  background:rgba(0,0,0,.45);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+.otsukare img{position:relative;display:block;max-height:80vh;object-fit:contain;width:100%;
   animation:comboIn .8s cubic-bezier(.2,1.4,.4,1) .4s both}
 .otsukare .sub{position:relative;color:#cfe6ff;font-size:.85em}
 /* settings.js がまちがっているときのお知らせ */
@@ -979,11 +981,12 @@ button:has(>.ui-icon){justify-content:center}
 
 <!-- 最終日に初めて入力したときの「イベントおつかれさまでした!」(settings.js の finale) -->
 <div class="otsukare" id="otsukare" hidden>
+  <button type="button" class="close" id="finaleClose" aria-label="とじる">✕</button>
   <div class="stage">
     <div class="ttl"><small id="finaleSmall"></small><span class="big" id="finaleBig"></span></div>
     <img id="finaleImg" alt="">
   </div>
-  <div class="sub">タップでとじる</div>
+  <div class="sub" id="finaleSub">タップでとじる</div>
 </div>
 
 <!-- 0点になるポケモンが出たときの絵(settings.js の zero.images を順番に切り替える) -->
@@ -1071,7 +1074,7 @@ function applySettings(){
   setImg("bestImg", S.images.left);
   setImg("congratsImg", S.shiny.image);
   setImg("comboImg", S.combo.image);
-  setImg("finaleImg", S.finale.image);
+  setImg("finaleImg", finaleFrames()[0]);
   if(KARAKARA_FRAMES.length) document.getElementById("karakaraImg").src = KARAKARA_FRAMES[0];
   setText("comboText", S.combo.text);
   // ただよう絵(なければ出さない)
@@ -1728,19 +1731,47 @@ function popupMs(name){
   return p ? p.step * p.frames.length * p.rounds : 0;
 }
 
-/* 最終日に初めてポケモンを入れたときの「イベントおつかれさまでした!」。タップするまで出しておく */
+/* 最終日の絵。settings.js の finale.images に書いた順に出す(images がなければ image の1枚) */
+function finaleFrames(){
+  const f = S.finale;
+  return (f.images && f.images.length ? f.images : [f.image]).filter(Boolean);
+}
+
+/* 最終日に初めてポケモンを入れたときの「イベントおつかれさまでした!」。
+   絵が何枚かあるときは、順番に切り替える(タップでも次へ進む)。最後の絵は、タップするまで出しておく */
+let finaleTimer = null;
 function otsukareShow(){
-  if(!S.finale.image && !S.finale.big) return;   // 絵も文字もないときは、何も出さない
+  const frames = finaleFrames();
+  if(!frames.length && !S.finale.big) return;   // 絵も文字もないときは、何も出さない
   const box = document.getElementById("otsukare");
-  box.classList.remove("out");
-  box.hidden = false;
-  fitOtsukareTitle();
-  // 文字の形(フォント)を読み込み終わると幅が変わるので、もう一度合わせる
-  if(document.fonts) document.fonts.load('40px "Potta One"', S.finale.small + S.finale.big).then(fitOtsukareTitle, ()=>{});
-  box.onclick = ()=>{
+  const img = document.getElementById("finaleImg");
+  const sub = document.getElementById("finaleSub");
+  let i = 0;
+  frames.forEach(src => { new Image().src = src; });   // 次の絵を先に読み込んでおく
+  const close = ()=>{
+    clearTimeout(finaleTimer);
     box.classList.add("out");
     setTimeout(()=>{ box.hidden = true; box.classList.remove("out"); }, 400);
   };
+  const show = n =>{
+    i = n;
+    clearTimeout(finaleTimer);
+    if(frames.length){
+      img.src = frames[i];
+      img.style.animation = "none"; void img.offsetWidth; img.style.animation = "";   // 切り替えのたびに、ポンと出す
+    }
+    const more = i < frames.length - 1;
+    sub.textContent = more ? "タップで次の絵へ(" + (i + 1) + " / " + frames.length + ")" : "タップでとじる";
+    if(more) finaleTimer = setTimeout(()=> show(i + 1), Math.round((S.finale.seconds || 4) * 1000));
+  };
+  box.classList.remove("out");
+  box.hidden = false;
+  show(0);
+  fitOtsukareTitle();
+  // 文字の形(フォント)を読み込み終わると幅が変わるので、もう一度合わせる
+  if(document.fonts) document.fonts.load('40px "Potta One"', S.finale.small + S.finale.big).then(fitOtsukareTitle, ()=>{});
+  box.onclick = ()=>{ if(i < frames.length - 1) show(i + 1); else close(); };
+  document.getElementById("finaleClose").onclick = e =>{ e.stopPropagation(); close(); };
 }
 /* 「おつかれさまでした!」の幅を、下の絵の幅にぴったり合わせる(実際の幅を測って文字の大きさを決める) */
 function fitOtsukareTitle(){
