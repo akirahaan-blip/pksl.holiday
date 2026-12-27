@@ -380,7 +380,9 @@ details.guide[open]>summary::before{content:"▼"}
 @keyframes comboText{from{opacity:0;transform:scale(2.2) rotate(-12deg)}to{opacity:1;transform:rotate(-6deg)}}
 @keyframes wobble{0%,100%{transform:rotate(-6deg) scale(1)}50%{transform:rotate(-2deg) scale(1.06)}}
 
-/* 最終日に初めて入力したときの「イベントおつかれさまでした!」(タップするまで出しておく) */
+/* 最終日の「イベントおつかれさまでした」の画面(ボタンを押すと出る。タップするまで出しておく) */
+.finale-btn{display:block;width:100%;margin:8px 0;padding:12px;border:2px solid #fff;border-radius:12px;cursor:pointer;
+  background:var(--ribbon);color:#fff;font:inherit;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .otsukare{position:fixed;inset:0;z-index:145;cursor:pointer;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;
   background:
@@ -979,7 +981,7 @@ button:has(>.ui-icon){justify-content:center}
   <img id="comboImg" alt="">
 </div>
 
-<!-- 最終日に初めて入力したときの「イベントおつかれさまでした!」(settings.js の finale) -->
+<!-- 最終日のボタンを押したときの「イベントおつかれさまでした!」(settings.js の finale) -->
 <div class="otsukare" id="otsukare" hidden>
   <button type="button" class="close" id="finaleClose" aria-label="とじる">✕</button>
   <div class="stage">
@@ -1587,7 +1589,6 @@ function buildPalette(slot, view){
       b.onclick = ()=>{
         if(slot.mons.length >= MAX_MONS) return;
         const combosBefore = COMBO_LINE.length ? familySets(slot, COMBO_LINE) : 0;
-        const lastDayFirst = view.day === DAYS && day7IsEmpty();   // 最終日の最初の1体か
         const mon = { name:n, shiny:false };
         slot.mons.push(mon);
         buildMonRow(slot, mon, view);
@@ -1596,9 +1597,6 @@ function buildPalette(slot, view){
         else if(POPUPS[n]) popupShow(n);       // 絵を出すポケモン(ミュウ・ホリタマなど)
         // コンボの組み合わせが新しく1セットそろったらコンボ
         else if(COMBO_LINE.length && familySets(slot, COMBO_LINE) > combosBefore) comboShow();
-        // 最終日に初めて入力したら、イベントおつかれさま
-        // (0点の絵が出ているときは、それが終わってから出す)
-        if(lastDayFirst) setTimeout(otsukareShow, n === KARAKARA ? KARAKARA_STEP * KARAKARA_FRAMES.length * 2 : popupMs(n));
       };
       grid.appendChild(b);
       view.palButtons.push(b);
@@ -1737,7 +1735,7 @@ function finaleFrames(){
   return (f.images && f.images.length ? f.images : [f.image]).filter(Boolean);
 }
 
-/* 最終日に初めてポケモンを入れたときの「イベントおつかれさまでした!」。
+/* 「イベントおつかれさまでした」ボタンを押したときの画面。
    絵が何枚かあるときは、順番に切り替える(タップでも次へ進む)。最後の絵は、タップするまで出しておく */
 let finaleTimer = null;
 function otsukareShow(){
@@ -1785,11 +1783,6 @@ function fitOtsukareTitle(){
   if(big.offsetWidth > 0) ttl.style.fontSize = (size * stage.clientWidth / big.offsetWidth) + "px";
 }
 addEventListener("resize", fitOtsukareTitle);
-/* 最終日にまだ1体もポケモンが入っていないか */
-function day7IsEmpty(){
-  return state.days[DAYS - 1].slots.every(s => !s.mons.some(m => m.name));
-}
-
 /* ただよう絵を押したら、スッと消す(ページを開き直すとまた出てくる) */
 document.getElementById("floatGastly").onclick = e=>{
   const g = e.currentTarget;
@@ -1891,6 +1884,16 @@ function buildSlot(dayData, slotIndex){
   const addRow = document.createElement("div");
   addRow.className = "row add-pokemon-row";
   addRow.append(addBtn, countEl);
+
+  // 最終日だけ:いつでも何回でも、お祝いの絵を見られるボタン
+  let finaleBtn = null;
+  if(dayData.day === DAYS && (finaleFrames().length || S.finale.big)){
+    finaleBtn = document.createElement("button");
+    finaleBtn.type = "button";
+    finaleBtn.className = "finale-btn";
+    finaleBtn.textContent = "おしてみよう　ポチっとな！";
+    finaleBtn.onclick = otsukareShow;
+  }
 
   // シルフスコープ
   const scopeBox = document.createElement("div");
@@ -2079,7 +2082,7 @@ function buildSlot(dayData, slotIndex){
   divider2.className = "slot-divider";
 
   wrap.append(head, labelInput, divider1,
-              addRow, monsEl, scopeBox, detailEl, divider2,
+              addRow, ...(finaleBtn ? [finaleBtn] : []), monsEl, scopeBox, detailEl, divider2,
               photoRow, pasteZone, photoEl, submitRow);
 
   postPanel.append(postRow, postText, resultBox, closePostBtn);
